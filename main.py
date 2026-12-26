@@ -13,10 +13,19 @@ ENTRY = (
 )
 
 
+def validate(text):
+    """One sentence only: a single terminal period, no line breaks."""
+    if not text or "\n" in text or "\r" in text:
+        raise ValueError("entry must be one non-empty line")
+    if not text.endswith(".") or text.count(".") != 1:
+        raise ValueError("entry must be exactly one sentence")
+    if not 1 <= len(text) <= 280:
+        raise ValueError("entry length out of range")
+    return text
+
+
 def main():
-    text = ENTRY.strip()
-    assert text.endswith(".") and text.count(".") == 1
-    assert 1 <= len(text) <= 280
+    text = validate(ENTRY.strip())
     directory = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
         os.makedirs(directory, exist_ok=True)
